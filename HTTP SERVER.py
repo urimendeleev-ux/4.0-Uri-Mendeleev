@@ -14,6 +14,12 @@ import logging
 import socket
 import os
 
+ASSERT_DEFAULT = "GET / HTTP/1.1\r\n"
+ASSERT_MOVED = "GET /moved HTTP/1.1\r\n"
+ASSERT_ERROR = "GET /error HTTP/1.1\r\n"
+ASSERT_FORBIDDEN = "GET /forbidden HTTP/1.1\r\n"
+GOOD_ASSERT = "GET /random_uri HTTP/1.1\r\n"
+BAD_ASSERT = "GET HTTP/1.1 bad\r\n"
 QUEUE_SIZE = 10
 IP = '0.0.0.0'
 PORT = 80
@@ -150,6 +156,17 @@ def handle_client(client_socket):
             client_socket.send(STATUS_BAD_REQUEST)
 
 
+def assertions():
+    assert validate_http_request(ASSERT_DEFAULT)[0] == True
+    assert validate_http_request(ASSERT_ERROR)[0] == True
+    assert validate_http_request(ASSERT_MOVED)[0] == True
+    assert validate_http_request(ASSERT_FORBIDDEN)[0] == True
+    assert validate_http_request(ASSERT_DEFAULT)[0] == True
+    assert validate_http_request(GOOD_ASSERT)[0] == True
+    assert validate_http_request(GOOD_ASSERT)[1] == "/random_uri"
+    assert validate_http_request(BAD_ASSERT)[0] == False
+    logging.info("assertions passed successfully")
+
 
 def main():
     """
@@ -185,4 +202,6 @@ if __name__ == "__main__":
         filemode="a",
         level=logging.INFO,
         format="%(asctime)s - %(levelname)s - %(message)s")
+
+    assertions()
     main()
